@@ -1,0 +1,52 @@
+esphome:
+  name: xiao-esp32c6-pwm
+  friendly_name: Xiao ESP32-C6 PWM Controller
+
+esp32:
+  board: seeed_xiao_esp32c6
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Xiao-ESP32C6-PWM"
+    password: "12345678"
+
+captive_portal:
+
+# PWM output on D0 (GPIO0) for motor control
+output:
+  - platform: ledc
+    pin: GPIO0  # D0 pin on Xiao ESP32-C6
+    id: motor_pwm
+    frequency: 1000 Hz
+
+# Interval to cycle motor: 3 seconds on, 3 seconds off
+interval:
+  - interval: 6s
+    then:
+      - output.set_level:
+          id: motor_pwm
+          level: 100%
+      - delay: 3s
+      - output.set_level:
+          id: motor_pwm
+          level: 0%
+      - delay: 3s
