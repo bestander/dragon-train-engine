@@ -38,15 +38,32 @@ output:
     id: motor_pwm
     frequency: 1000 Hz
 
-# Interval to cycle motor: 3 seconds on, 3 seconds off
-interval:
-  - interval: 6s
-    then:
+# Switch to control motor on/off from Home Assistant
+switch:
+  - platform: template
+    name: "Motor Power"
+    id: motor_switch
+    optimistic: true
+    turn_on_action:
       - output.set_level:
           id: motor_pwm
-          level: 100%
-      - delay: 3s
+          level: !lambda 'return id(motor_speed).state / 100.0;'
+    turn_off_action:
       - output.set_level:
           id: motor_pwm
           level: 0%
-      - delay: 3s
+
+# Number to control motor speed (0-100%)
+number:
+  - platform: template
+    name: "Motor Speed"
+    id: motor_speed
+    min_value: 0
+    max_value: 100
+    step: 5
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - output.set_level:
+          id: motor_pwm
+          level: !lambda 'return x / 100.0;'
